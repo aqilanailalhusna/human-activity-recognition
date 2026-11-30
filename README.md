@@ -87,6 +87,7 @@ The LSTM improves accuracy by about 2.5 percentage points and reduces the number
 
 ### 4.1 Per-class results
 | Activity | Support	| SimpleRNN recall	| LSTM recall	| SimpleRNN F1	| LSTM F1 |
+| --- | --- | --- | --- | --- | --- |
 | WALKING	| 496	| 92.3%	| 92.1%	| 0.938	| 0.948 |
 | WALKING_UPSTAIRS	| 471	| 92.4%	| 96.8%	| 0.903	| 0.935 |
 | WALKING_DOWNSTAIRS	| 420	| 95.0%	| 92.6%	| 0.934	| 0.930 |
