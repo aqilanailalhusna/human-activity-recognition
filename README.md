@@ -81,6 +81,8 @@ The data was recorded from 30 volunteers performing daily activities while carry
 | SimpleRNN | (64 units)	| 0.3612	| 88.84%	| 329 |
 | LSTM | (64 units)	| 0.2922	| 91.31%	| 256 |
 
+![Train and Loss](images\LossAccuracy.png)
+
 The LSTM improves accuracy by about 2.5 percentage points and reduces the number of errors by 73 (about 22%). Both models are far above the 16.7% expected from guessing among six classes, so the SimpleRNN did learn useful temporal patterns on 128-step sequences.
 
 ### 4.1 Per-class results
@@ -95,7 +97,7 @@ The LSTM improves accuracy by about 2.5 percentage points and reduces the number
 
 ### 4.3 Confusion matrices
 
-
+![Confussion Matrix](images\ConfussionMatrix.png)
 
 ### 4.4 Analysis
 The static activities are the hard part. Confusion between sitting and standing accounts for 203 of the SimpleRNN's 329 errors (62%) and 167 of the LSTM's 256 errors (65%). Both activities are almost motionless, so they differ mainly in the phone's tilt rather than in movement patterns. A model that only sees the final hidden state of a short window has limited evidence to separate them.
@@ -126,6 +128,51 @@ The LSTM outperformed the SimpleRNN on this task (91.31% against 88.84%), and th
 * Add the orientation-related channels or longer windows to help separate static postures.
 * Repeat training with multiple seeds and report the mean and standard deviation.
 
+--- 
+
+## 5. Coding
+
+### Pipeline 
+
+| Step	| What happens |
+| --- | --- |
+| 1	| Import libraries and set random seeds |
+| 2	| Download and extract the dataset |
+| 3	| Load the 9 raw signals into an array of shape (windows, 128, 9) |
+| 4	| Plot an example window for each activity |
+| 5	| Create a subject-wise validation split and standardize the channels |
+| 6	| Build and train the SimpleRNN and LSTM models |
+| 7	| Evaluate on the test set and plot validation curves |
+| 8	| Plot confusion matrices and a classification report |
+
+### Model definition
+```python
+def build(cell):
+    inp = keras.Input(shape=X_tr.shape[1:])               # (128, 9)
+    h = cell(64)(inp)                                      # final hidden state h_T
+    h = layers.Dropout(0.3)(h)
+    out = layers.Dense(len(LABELS), activation="softmax")(h)
+    model = keras.Model(inp, out)
+    model.compile(optimizer=keras.optimizers.Adam(1e-3, clipnorm=1.0),
+                  loss="sparse_categorical_crossentropy", metrics=["accuracy"])
+    return model
+
+models = {"SimpleRNN": build(layers.SimpleRNN), "LSTM": build(layers.LSTM)}
+
+```
+
+### Training settings
+
+| Setting | Value |
+| --- | --- |
+| Recurrent units	| 64 |
+| Dropout	| 0.3 |
+| Optimizer	| Adam, learning rate 1e-3, gradient clipping (clipnorm=1.0) |
+| Loss	| Sparse categorical cross-entropy |
+| Batch size | 64 |
+| Maximum epochs	| 30, with early stopping (patience 5, restoring the best weights) |
+| Validation	| 20% of training subjects, held out as whole people |
+| Random seed	| 42 (note that GPU training can still produce small run-to-run differences) |
 
 
 
