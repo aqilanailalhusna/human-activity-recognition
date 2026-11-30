@@ -81,7 +81,7 @@ The data was recorded from 30 volunteers performing daily activities while carry
 | SimpleRNN | (64 units)	| 0.3612	| 88.84%	| 329 |
 | LSTM | (64 units)	| 0.2922	| 91.31%	| 256 |
 
-![Train and Loss](images\LossAccuracy.png)
+![Train and Loss](images/LossAccuracy.png)
 
 The LSTM improves accuracy by about 2.5 percentage points and reduces the number of errors by 73 (about 22%). Both models are far above the 16.7% expected from guessing among six classes, so the SimpleRNN did learn useful temporal patterns on 128-step sequences.
 
@@ -97,7 +97,7 @@ The LSTM improves accuracy by about 2.5 percentage points and reduces the number
 
 ### 4.3 Confusion matrices
 
-![Confussion Matrix](images\ConfussionMatrix.png)
+![Confussion Matrix](images/ConfussionMatrix.png)
 
 ### 4.4 Analysis
 The static activities are the hard part. Confusion between sitting and standing accounts for 203 of the SimpleRNN's 329 errors (62%) and 167 of the LSTM's 256 errors (65%). Both activities are almost motionless, so they differ mainly in the phone's tilt rather than in movement patterns. A model that only sees the final hidden state of a short window has limited evidence to separate them.
